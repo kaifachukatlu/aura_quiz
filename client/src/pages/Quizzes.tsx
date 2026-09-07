@@ -9,13 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { useState } from "react";
-
-interface Quiz {
-  id: string;
-  title: string;
-  description?: string;
-  category?: string;
-}
+import { DEFAULT_QUIZZES, type Quiz } from "@/lib/mockData";
 
 export default function Quizzes() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -23,9 +17,21 @@ export default function Quizzes() {
   const { data: quizzes, isLoading } = useQuery({
     queryKey: ["quizzes"],
     queryFn: async () => {
-      const response = await fetch("/api/quizzes");
-      if (!response.ok) throw new Error("Failed to fetch quizzes");
-      return response.json() as Promise<Quiz[]>;
+      try {
+        const response = await fetch("/api/quizzes");
+        if (response.ok) {
+          const contentType = response.headers.get("content-type");
+          if (contentType && contentType.includes("application/json")) {
+            const data = await response.json();
+            if (Array.isArray(data) && data.length > 0) {
+              return data as Quiz[];
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("API not reachable, using fallback quizzes", err);
+      }
+      return DEFAULT_QUIZZES as Quiz[];
     },
   });
 

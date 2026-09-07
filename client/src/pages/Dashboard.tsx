@@ -75,23 +75,25 @@ export default function Dashboard() {
               <CardContent>
                 <div className="space-y-4">
                   {recentQuizzes.map((quiz) => (
-                    <div key={quiz.id} className="flex items-center justify-between p-4 rounded-xl border border-border/50 hover:bg-secondary/50 transition-colors group">
-                      <div>
-                        <h4 className="font-semibold text-lg">{quiz.title}</h4>
-                        <div className="flex items-center gap-4 text-sm text-muted-foreground mt-1">
-                          <span className="flex items-center gap-1"><Users className="h-3 w-3"/> {quiz.plays} plays</span>
-                          <span className="flex items-center gap-1"><TrendingUp className="h-3 w-3"/> {quiz.avgScore} avg</span>
+                    <Link key={quiz.id} href={`/quiz/${quiz.id}`}>
+                      <div className="flex items-center justify-between p-4 rounded-xl border border-border/50 hover:bg-secondary/50 transition-colors group cursor-pointer">
+                        <div>
+                          <h4 className="font-semibold text-lg group-hover:text-primary transition-colors">{quiz.title}</h4>
+                          <div className="flex items-center gap-4 text-sm text-muted-foreground mt-1">
+                            <span className="flex items-center gap-1"><Users className="h-3 w-3"/> {quiz.plays} plays</span>
+                            <span className="flex items-center gap-1"><TrendingUp className="h-3 w-3"/> {quiz.avgScore} avg</span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <span className={`px-3 py-1 rounded-full text-xs font-medium ${quiz.status === 'Active' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-amber-500/10 text-amber-500'}`}>
+                            {quiz.status}
+                          </span>
+                          <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100 transition-opacity">
+                            <ArrowRight className="h-5 w-5" />
+                          </Button>
                         </div>
                       </div>
-                      <div className="flex items-center gap-4">
-                        <span className={`px-3 py-1 rounded-full text-xs font-medium ${quiz.status === 'Active' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-amber-500/10 text-amber-500'}`}>
-                          {quiz.status}
-                        </span>
-                        <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100 transition-opacity">
-                          <ArrowRight className="h-5 w-5" />
-                        </Button>
-                      </div>
-                    </div>
+                    </Link>
                   ))}
                 </div>
                 <Button variant="ghost" className="w-full mt-4 text-primary" asChild>

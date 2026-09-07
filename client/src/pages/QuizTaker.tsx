@@ -11,20 +11,7 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { Spinner } from "@/components/ui/spinner";
-
-interface Question {
-  id: string;
-  question: string;
-  options: string[];
-  correctAnswer: number;
-}
-
-interface QuizData {
-  id: string;
-  title: string;
-  description?: string;
-  questions: Question[];
-}
+import { DEFAULT_QUIZZES, type Question, type Quiz as QuizData } from "@/lib/mockData";
 
 export default function QuizTaker() {
   const { id } = useParams();
@@ -40,9 +27,22 @@ export default function QuizTaker() {
   const { data: quizData, isLoading } = useQuery({
     queryKey: ["quiz", id],
     queryFn: async () => {
-      const response = await fetch(`/api/quizzes/${id}`);
-      if (!response.ok) throw new Error("Failed to fetch quiz");
-      return response.json() as Promise<QuizData>;
+      try {
+        const response = await fetch(`/api/quizzes/${id}`);
+        if (response.ok) {
+          const contentType = response.headers.get("content-type");
+          if (contentType && contentType.includes("application/json")) {
+            const data = await response.json();
+            if (data && data.questions && data.questions.length > 0) {
+              return data as QuizData;
+            }
+          }
+        }
+      } catch (err) {
+        console.warn(`Could not fetch quiz ${id} from API, using fallback`, err);
+      }
+      const fallback = DEFAULT_QUIZZES.find(q => q.id === id || String(q.id) === String(id)) || DEFAULT_QUIZZES[0];
+      return fallback as QuizData;
     },
     enabled: !!id,
   });
